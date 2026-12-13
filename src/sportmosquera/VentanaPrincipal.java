@@ -57,8 +57,8 @@ public class VentanaPrincipal extends JFrame {
 
         JTabbedPane pestanas = new JTabbedPane();
 
-        // de momento cada pestaña solo muestra un texto
-        pestanas.addTab("Gestión de socios", crearPanel("Socios registrados: " + socios.size()));
+        // en la primera pestaña va el formulario de socios
+        pestanas.addTab("Gestión de socios", new PanelSocios(socios));
         pestanas.addTab("Actividades y reservas", crearPanel("Actividades y reservas"));
         pestanas.addTab("Gráficas", crearPanel("Gráficas"));
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
