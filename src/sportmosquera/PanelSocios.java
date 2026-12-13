@@ -1,17 +1,30 @@
 package sportmosquera;
 
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 
 // pestaña para gestionar los socios del gimnasio
 public class PanelSocios extends JPanel {
+
+    // lista con los socios y modelo de la tabla
+    private ArrayList<Socio> socios;
+    private DefaultTableModel modelo;
+    private JLabel lblNumeroSocios;
 
     private JTextField txtNombre;
     private JTextField txtApellidos;
@@ -20,6 +33,8 @@ public class PanelSocios extends JPanel {
     private JComboBox<String> cmbCuota;
 
     public PanelSocios(ArrayList<Socio> socios) {
+
+        this.socios = socios;
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -51,11 +66,105 @@ public class PanelSocios extends JPanel {
         formulario.add(new JLabel("Tipo de cuota:"));
         formulario.add(cmbCuota);
 
-        // colocamos el formulario en la parte de arriba
         add(formulario, BorderLayout.NORTH);
 
-        // de momento solo mostramos cuantos socios hay
-        JLabel lblNumeroSocios = new JLabel("Socios registrados: " + socios.size());
-        add(lblNumeroSocios, BorderLayout.SOUTH);
+        // creamos la tabla de socios, que no se puede editar directamente
+        String[] columnas = {"Nombre", "Apellidos", "Teléfono", "Edad", "Cuota"};
+        modelo = new DefaultTableModel(columnas, 0) {
+
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+
+        JTable tabla = new JTable(modelo);
+        tabla.setRowHeight(25);
+
+        JScrollPane scroll = new JScrollPane(tabla);
+        add(scroll, BorderLayout.CENTER);
+
+        // creamos el botón de agregar y la etiqueta del número de socios
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnAgregar = new JButton("Agregar");
+        botones.add(btnAgregar);
+
+        lblNumeroSocios = new JLabel();
+
+        JPanel inferior = new JPanel(new BorderLayout());
+        inferior.add(botones, BorderLayout.CENTER);
+        inferior.add(lblNumeroSocios, BorderLayout.SOUTH);
+        add(inferior, BorderLayout.SOUTH);
+
+        // rellenamos la tabla con los socios que ya existen
+        cargarTabla();
+
+        // cuando se pulsa el botón se da de alta el socio
+        btnAgregar.addActionListener(new ActionListener() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                agregarSocio();
+            }
+        });
+    }
+
+    // pasamos los socios de la lista a la tabla
+    private void cargarTabla() {
+
+        modelo.setRowCount(0);
+
+        for (int i = 0; i < socios.size(); i++) {
+            Socio socio = socios.get(i);
+            modelo.addRow(new Object[]{
+                socio.getNombre(),
+                socio.getApellidos(),
+                socio.getTelefono(),
+                socio.getEdad(),
+                socio.getCuota()
+            });
+        }
+
+        lblNumeroSocios.setText("Socios registrados: " + socios.size());
+    }
+
+    // creamos un socio con los datos del formulario
+    private void agregarSocio() {
+
+        String nombre = txtNombre.getText().trim();
+        String apellidos = txtApellidos.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String cuota = (String) cmbCuota.getSelectedItem();
+
+        int edad;
+        try {
+            edad = Integer.parseInt(txtEdad.getText().trim());
+        } catch (NumberFormatException ex) {
+            mostrarAviso("La edad debe ser un número.");
+            return;
+        }
+
+        Socio socio = new Socio(nombre, apellidos, telefono, edad, cuota);
+        socios.add(socio);
+
+        cargarTabla();
+        limpiarFormulario();
+    }
+
+    // vaciamos los campos del formulario
+    private void limpiarFormulario() {
+
+        txtNombre.setText("");
+        txtApellidos.setText("");
+        txtTelefono.setText("");
+        txtEdad.setText("");
+        cmbCuota.setSelectedIndex(0);
+        txtNombre.requestFocusInWindow();
+    }
+
+    private void mostrarAviso(String mensaje) {
+
+        JOptionPane.showMessageDialog(this, mensaje,
+                "Revisa los datos", JOptionPane.WARNING_MESSAGE);
     }
 }
