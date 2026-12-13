@@ -3,6 +3,7 @@ package sportmosquera;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -17,6 +18,9 @@ import javax.swing.SwingConstants;
 // ventana principal del gimnasio
 public class VentanaPrincipal extends JFrame {
 
+    // lista con todos los socios del gimnasio
+    private ArrayList<Socio> socios;
+
     public VentanaPrincipal() {
 
         // configuramos la ventana principal
@@ -24,6 +28,10 @@ public class VentanaPrincipal extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(800, 600);
         setLocationRelativeTo(null);
+
+        // creamos la lista de socios con algunos de ejemplo
+        socios = new ArrayList<Socio>();
+        cargarSociosDePrueba();
 
         // colocamos las pestañas en el centro de la ventana
         setLayout(new BorderLayout());
@@ -33,13 +41,24 @@ public class VentanaPrincipal extends JFrame {
         crearMenu();
     }
 
+    // añadimos unos socios de ejemplo para poder probar
+    private void cargarSociosDePrueba() {
+
+        socios.add(new Socio("Sócrates", "de Atenas", "612345678", 45, "Básica"));
+        socios.add(new Socio("Platón", "de Atenas", "623456789", 38, "Completa"));
+        socios.add(new Socio("Aristóteles", "de Estagira", "634567890", 33, "Estudiante"));
+        socios.add(new Socio("René", "Descartes", "645678901", 51, "Completa"));
+        socios.add(new Socio("Hipatia", "de Alejandría", "656789012", 29, "Básica"));
+        socios.add(new Socio("Simone", "de Beauvoir", "667890123", 41, "Estudiante"));
+    }
+
     // creamos las cuatro pestañas de la aplicación
     private JTabbedPane crearPestanas() {
 
         JTabbedPane pestanas = new JTabbedPane();
 
         // de momento cada pestaña solo muestra un texto
-        pestanas.addTab("Gestión de socios", crearPanel("Gestión de socios"));
+        pestanas.addTab("Gestión de socios", crearPanel("Socios registrados: " + socios.size()));
         pestanas.addTab("Actividades y reservas", crearPanel("Actividades y reservas"));
         pestanas.addTab("Gráficas", crearPanel("Gráficas"));
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
