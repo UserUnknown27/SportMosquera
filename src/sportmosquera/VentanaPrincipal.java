@@ -1,5 +1,6 @@
 package sportmosquera;
 
+import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -9,6 +10,8 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
 
 // ventana principal del gimnasio
@@ -22,20 +25,43 @@ public class VentanaPrincipal extends JFrame {
         setSize(800, 600);
         setLocationRelativeTo(null);
 
-        // mostramos el nombre del gimnasio de momento
-        JLabel etiqueta = new JLabel("SportMosquera", SwingConstants.CENTER);
-        add(etiqueta);
+        // colocamos las pestañas en el centro de la ventana
+        setLayout(new BorderLayout());
+        add(crearPestanas(), BorderLayout.CENTER);
 
-        // creamos la barra de menu
+        // creamos la barra de menú
         crearMenu();
     }
 
-    // montamos la barra de menu con sus opciones
+    // creamos las cuatro pestañas de la aplicación
+    private JTabbedPane crearPestanas() {
+
+        JTabbedPane pestanas = new JTabbedPane();
+
+        // de momento cada pestaña solo muestra un texto
+        pestanas.addTab("Gestión de socios", crearPanel("Gestión de socios"));
+        pestanas.addTab("Actividades y reservas", crearPanel("Actividades y reservas"));
+        pestanas.addTab("Gráficas", crearPanel("Gráficas"));
+        pestanas.addTab("Ocupación", crearPanel("Ocupación"));
+
+        return pestanas;
+    }
+
+    // creamos un panel sencillo con un texto en el centro
+    private JPanel crearPanel(String texto) {
+
+        JPanel panel = new JPanel(new BorderLayout());
+        JLabel etiqueta = new JLabel(texto, SwingConstants.CENTER);
+        panel.add(etiqueta, BorderLayout.CENTER);
+        return panel;
+    }
+
+    // montamos la barra de menú con sus opciones
     private void crearMenu() {
 
         JMenuBar barraMenu = new JMenuBar();
 
-        // menu archivo
+        // menú archivo
         JMenu menuArchivo = new JMenu("Archivo");
         JMenuItem itemSalir = new JMenuItem("Salir");
         itemSalir.addActionListener(new ActionListener() {
@@ -47,7 +73,7 @@ public class VentanaPrincipal extends JFrame {
         });
         menuArchivo.add(itemSalir);
 
-        // menu ayuda
+        // menú ayuda
         JMenu menuAyuda = new JMenu("Ayuda");
         JMenuItem itemAcercaDe = new JMenuItem("Acerca de");
         itemAcercaDe.addActionListener(new ActionListener() {
@@ -61,7 +87,7 @@ public class VentanaPrincipal extends JFrame {
         });
         menuAyuda.add(itemAcercaDe);
 
-        // añadimos los menus a la barra y la barra a la ventana
+        // añadimos los menús a la barra y la barra a la ventana
         barraMenu.add(menuArchivo);
         barraMenu.add(menuAyuda);
         setJMenuBar(barraMenu);
