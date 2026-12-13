@@ -128,8 +128,119 @@ public class PanelSocios extends JPanel {
         lblNumeroSocios.setText("Socios registrados: " + socios.size());
     }
 
+    // comprobamos que los datos del formulario son correctos
+    private boolean validarFormulario() {
+
+        String nombre = txtNombre.getText().trim();
+        if (nombre.isEmpty()) {
+            mostrarAviso("Escribe el nombre del socio.");
+            txtNombre.requestFocusInWindow();
+            return false;
+        }
+
+        String apellidos = txtApellidos.getText().trim();
+        if (apellidos.isEmpty()) {
+            mostrarAviso("Escribe los apellidos del socio.");
+            txtApellidos.requestFocusInWindow();
+            return false;
+        }
+
+        String telefono = txtTelefono.getText().trim();
+        if (telefono.isEmpty()) {
+            mostrarAviso("Escribe el teléfono del socio.");
+            txtTelefono.requestFocusInWindow();
+            return false;
+        }
+        if (!telefonoValido(telefono)) {
+            mostrarAviso("El teléfono debe tener 9 números y empezar por 6, 7, 8 o 9.");
+            txtTelefono.requestFocusInWindow();
+            return false;
+        }
+        if (telefonoRepetido(telefono)) {
+            mostrarAviso("Ya existe un socio con ese teléfono.");
+            txtTelefono.requestFocusInWindow();
+            return false;
+        }
+        if (nombreRepetido(nombre, apellidos)) {
+            mostrarAviso("Ya existe un socio con ese nombre completo.");
+            txtNombre.requestFocusInWindow();
+            return false;
+        }
+
+        try {
+            int edad = leerEdad();
+            if (edad <= 0) {
+                mostrarAviso("La edad debe ser mayor que cero.");
+                txtEdad.requestFocusInWindow();
+                return false;
+            }
+        } catch (NumberFormatException ex) {
+            mostrarAviso("La edad debe ser un número.");
+            txtEdad.requestFocusInWindow();
+            return false;
+        }
+
+        return true;
+    }
+
+    // el teléfono tiene que ser de 9 números y empezar por 6, 7, 8 o 9
+    private boolean telefonoValido(String telefono) {
+
+        if (telefono.length() != 9) {
+            return false;
+        }
+
+        char primero = telefono.charAt(0);
+        if (primero != '6' && primero != '7' && primero != '8' && primero != '9') {
+            return false;
+        }
+
+        for (int i = 0; i < telefono.length(); i++) {
+            if (!Character.isDigit(telefono.charAt(i))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // miramos si otro socio ya tiene ese teléfono
+    private boolean telefonoRepetido(String telefono) {
+
+        for (int i = 0; i < socios.size(); i++) {
+            if (socios.get(i).getTelefono().equals(telefono)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // miramos si otro socio ya tiene el mismo nombre y apellidos
+    private boolean nombreRepetido(String nombre, String apellidos) {
+
+        for (int i = 0; i < socios.size(); i++) {
+            Socio socio = socios.get(i);
+            if (socio.getNombre().equalsIgnoreCase(nombre)
+                    && socio.getApellidos().equalsIgnoreCase(apellidos)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private int leerEdad() {
+
+        return Integer.parseInt(txtEdad.getText().trim());
+    }
+
     // creamos un socio con los datos del formulario
     private void agregarSocio() {
+
+        if (!validarFormulario()) {
+            return;
+        }
 
         String nombre = txtNombre.getText().trim();
         String apellidos = txtApellidos.getText().trim();
@@ -138,9 +249,8 @@ public class PanelSocios extends JPanel {
 
         int edad;
         try {
-            edad = Integer.parseInt(txtEdad.getText().trim());
+            edad = leerEdad();
         } catch (NumberFormatException ex) {
-            mostrarAviso("La edad debe ser un número.");
             return;
         }
 
