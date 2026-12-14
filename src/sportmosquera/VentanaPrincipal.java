@@ -90,7 +90,8 @@ public class VentanaPrincipal extends JFrame {
         PanelReservas panelReservas = new PanelReservas(socios, actividades, reservas);
         pestanas.addTab("Actividades y reservas", panelReservas);
 
-        pestanas.addTab("Gráficas", crearPanel("Gráficas"));
+        // en la tercera pestaña va el gráfico de reservas
+        pestanas.addTab("Gráficas", new PanelGrafica(actividades, reservas));
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
 
         // al entrar en la pestaña de reservas actualizamos el listado de socios
