@@ -18,8 +18,9 @@ import javax.swing.SwingConstants;
 // ventana principal del gimnasio
 public class VentanaPrincipal extends JFrame {
 
-    // lista con todos los socios del gimnasio
+    // listas con los socios y las actividades del gimnasio
     private ArrayList<Socio> socios;
+    private ArrayList<Actividad> actividades;
 
     public VentanaPrincipal() {
 
@@ -32,6 +33,10 @@ public class VentanaPrincipal extends JFrame {
         // creamos la lista de socios con algunos de ejemplo
         socios = new ArrayList<Socio>();
         cargarSociosDePrueba();
+
+        // creamos el catálogo de actividades
+        actividades = new ArrayList<Actividad>();
+        cargarActividades();
 
         // colocamos las pestañas en el centro de la ventana
         setLayout(new BorderLayout());
@@ -52,6 +57,21 @@ public class VentanaPrincipal extends JFrame {
         socios.add(new Socio("Simone", "de Beauvoir", "667890123", 41, "Estudiante"));
     }
 
+    // cargamos el catálogo de actividades con su aforo máximo
+    private void cargarActividades() {
+
+        actividades.add(new Actividad("Salto BASE", 6));
+        actividades.add(new Actividad("Escalada en hielo", 8));
+        actividades.add(new Actividad("Buceo en cuevas", 6));
+        actividades.add(new Actividad("Parkour extremo", 12));
+        actividades.add(new Actividad("Ajedrez boxeo", 10));
+        actividades.add(new Actividad("Slackline en altura", 8));
+        actividades.add(new Actividad("Lucha medieval", 14));
+        actividades.add(new Actividad("Carrera de obstáculos extremos", 20));
+        actividades.add(new Actividad("Apnea deportiva", 8));
+        actividades.add(new Actividad("Orientación nocturna", 15));
+    }
+
     // creamos las cuatro pestañas de la aplicación
     private JTabbedPane crearPestanas() {
 
@@ -59,7 +79,8 @@ public class VentanaPrincipal extends JFrame {
 
         // en la primera pestaña va el formulario de socios
         pestanas.addTab("Gestión de socios", new PanelSocios(socios));
-        pestanas.addTab("Actividades y reservas", crearPanel("Actividades y reservas"));
+        pestanas.addTab("Actividades y reservas",
+                crearPanel("Actividades disponibles: " + actividades.size()));
         pestanas.addTab("Gráficas", crearPanel("Gráficas"));
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
 
