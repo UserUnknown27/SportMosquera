@@ -158,7 +158,7 @@ public class PanelOcupacion extends JPanel {
     }
 
     // cambiamos los textos y la barra según la actividad y el día elegidos
-    private void actualizarDatos() {
+    public void actualizarDatos() {
 
         int indice = cmbActividad.getSelectedIndex();
         if (indice == -1) {

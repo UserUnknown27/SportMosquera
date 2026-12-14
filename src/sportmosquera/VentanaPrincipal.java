@@ -91,7 +91,8 @@ public class VentanaPrincipal extends JFrame {
         PanelGrafica panelGrafica = new PanelGrafica(actividades, reservas);
         pestanas.addTab("Gráficas", panelGrafica);
         // en la cuarta pestaña va la ocupación de las actividades
-        pestanas.addTab("Ocupación", new PanelOcupacion(actividades, reservas));
+        PanelOcupacion panelOcupacion = new PanelOcupacion(actividades, reservas);
+        pestanas.addTab("Ocupación", panelOcupacion);
 
         // al cambiar de pestaña actualizamos los datos que se muestran
         pestanas.addChangeListener(new ChangeListener() {
@@ -103,6 +104,9 @@ public class VentanaPrincipal extends JFrame {
                 }
                 if (pestanas.getSelectedComponent() == panelGrafica) {
                     panelGrafica.repaint();
+                }
+                if (pestanas.getSelectedComponent() == panelOcupacion) {
+                    panelOcupacion.actualizarDatos();
                 }
             }
         });
