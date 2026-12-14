@@ -6,14 +6,11 @@ import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
-import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -93,7 +90,8 @@ public class VentanaPrincipal extends JFrame {
         // en la tercera pestaña va el gráfico de reservas
         PanelGrafica panelGrafica = new PanelGrafica(actividades, reservas);
         pestanas.addTab("Gráficas", panelGrafica);
-        pestanas.addTab("Ocupación", crearPanel("Ocupación"));
+        // en la cuarta pestaña va la ocupación de las actividades
+        pestanas.addTab("Ocupación", new PanelOcupacion(actividades, reservas));
 
         // al cambiar de pestaña actualizamos los datos que se muestran
         pestanas.addChangeListener(new ChangeListener() {
@@ -110,15 +108,6 @@ public class VentanaPrincipal extends JFrame {
         });
 
         return pestanas;
-    }
-
-    // creamos un panel sencillo con un texto en el centro
-    private JPanel crearPanel(String texto) {
-
-        JPanel panel = new JPanel(new BorderLayout());
-        JLabel etiqueta = new JLabel(texto, SwingConstants.CENTER);
-        panel.add(etiqueta, BorderLayout.CENTER);
-        return panel;
     }
 
     // montamos la barra de menú con sus opciones
