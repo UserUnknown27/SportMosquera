@@ -15,6 +15,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 // pestaña para consultar la ocupación de cada actividad
 public class PanelOcupacion extends JPanel {
@@ -32,6 +33,11 @@ public class PanelOcupacion extends JPanel {
     private JLabel lblPorcentaje;
 
     private BarraOcupacion barra;
+
+    // variables para animar la barra
+    private Timer timer;
+    private double valorActual;
+    private double objetivo;
 
     public PanelOcupacion(ArrayList<Actividad> actividades, ArrayList<Reserva> reservas) {
 
@@ -80,6 +86,29 @@ public class PanelOcupacion extends JPanel {
         barra = new BarraOcupacion();
         add(barra, BorderLayout.EAST);
 
+        // creamos el temporizador que anima la barra
+        timer = new Timer(20, new ActionListener() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (valorActual < objetivo) {
+                    valorActual = valorActual + 1;
+                    if (valorActual > objetivo) {
+                        valorActual = objetivo;
+                    }
+                } else if (valorActual > objetivo) {
+                    valorActual = valorActual - 1;
+                    if (valorActual < objetivo) {
+                        valorActual = objetivo;
+                    }
+                } else {
+                    timer.stop();
+                }
+
+                barra.setPorcentaje(valorActual);
+            }
+        });
+
         // cuando cambian los selectores actualizamos los datos
         cmbActividad.addActionListener(new ActionListener() {
 
@@ -116,6 +145,18 @@ public class PanelOcupacion extends JPanel {
         return total;
     }
 
+    // elegimos el color de la barra según el porcentaje
+    private Color colorOcupacion(double porcentaje) {
+
+        if (porcentaje >= 80) {
+            return Color.RED;
+        } else if (porcentaje >= 50) {
+            return Color.ORANGE;
+        } else {
+            return new Color(40, 160, 90);
+        }
+    }
+
     // cambiamos los textos y la barra según la actividad y el día elegidos
     private void actualizarDatos() {
 
@@ -132,22 +173,31 @@ public class PanelOcupacion extends JPanel {
         int disponibles = aforo - reservadas;
 
         // porcentaje = plazas reservadas * 100.0 / aforo máximo
-        double porcentaje = reservadas * 100.0 / aforo;
+        objetivo = reservadas * 100.0 / aforo;
 
         lblNombre.setText("Actividad: " + actividad.getNombre());
         lblAforo.setText("Aforo máximo: " + aforo);
         lblReservadas.setText("Plazas reservadas: " + reservadas);
         lblDisponibles.setText("Plazas disponibles: " + disponibles);
         lblPorcentaje.setText("Porcentaje de ocupación: "
-                + String.format("%.1f", porcentaje) + " %");
+                + String.format("%.1f", objetivo) + " %");
 
-        barra.setPorcentaje(porcentaje);
+        barra.setColor(colorOcupacion(objetivo));
+
+        // paramos la animación anterior y empezamos una nueva
+        if (timer.isRunning()) {
+            timer.stop();
+        }
+
+        valorActual = barra.getPorcentaje();
+        timer.start();
     }
 
     // panel donde se dibuja la barra vertical de ocupación
     private class BarraOcupacion extends JPanel {
 
         private double porcentaje;
+        private Color color = new Color(40, 160, 90);
 
         public BarraOcupacion() {
             setPreferredSize(new Dimension(120, 320));
@@ -156,6 +206,15 @@ public class PanelOcupacion extends JPanel {
 
         public void setPorcentaje(double porcentaje) {
             this.porcentaje = porcentaje;
+            repaint();
+        }
+
+        public double getPorcentaje() {
+            return porcentaje;
+        }
+
+        public void setColor(Color color) {
+            this.color = color;
             repaint();
         }
 
@@ -173,7 +232,7 @@ public class PanelOcupacion extends JPanel {
             // parte llena de la barra, desde abajo hacia arriba
             int altoLleno = (int) (porcentaje * alto / 100.0);
 
-            g2.setColor(new Color(70, 130, 220));
+            g2.setColor(color);
             g2.fillRect(x, y + alto - altoLleno, ancho, altoLleno);
 
             // marco de la barra
