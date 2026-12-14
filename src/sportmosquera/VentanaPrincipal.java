@@ -18,9 +18,10 @@ import javax.swing.SwingConstants;
 // ventana principal del gimnasio
 public class VentanaPrincipal extends JFrame {
 
-    // listas con los socios y las actividades del gimnasio
+    // listas con los socios, las actividades y las reservas del gimnasio
     private ArrayList<Socio> socios;
     private ArrayList<Actividad> actividades;
+    private ArrayList<Reserva> reservas;
 
     public VentanaPrincipal() {
 
@@ -37,6 +38,9 @@ public class VentanaPrincipal extends JFrame {
         // creamos el catálogo de actividades
         actividades = new ArrayList<Actividad>();
         cargarActividades();
+
+        // creamos la lista de reservas vacía
+        reservas = new ArrayList<Reserva>();
 
         // colocamos las pestañas en el centro de la ventana
         setLayout(new BorderLayout());
@@ -79,7 +83,7 @@ public class VentanaPrincipal extends JFrame {
 
         // en la primera pestaña va el formulario de socios
         pestanas.addTab("Gestión de socios", new PanelSocios(socios));
-        pestanas.addTab("Actividades y reservas", new PanelReservas(socios, actividades));
+        pestanas.addTab("Actividades y reservas", new PanelReservas(socios, actividades, reservas));
         pestanas.addTab("Gráficas", crearPanel("Gráficas"));
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
 
