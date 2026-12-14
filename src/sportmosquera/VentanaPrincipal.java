@@ -14,6 +14,8 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 // ventana principal del gimnasio
 public class VentanaPrincipal extends JFrame {
@@ -82,10 +84,25 @@ public class VentanaPrincipal extends JFrame {
         JTabbedPane pestanas = new JTabbedPane();
 
         // en la primera pestaña va el formulario de socios
-        pestanas.addTab("Gestión de socios", new PanelSocios(socios));
-        pestanas.addTab("Actividades y reservas", new PanelReservas(socios, actividades, reservas));
+        pestanas.addTab("Gestión de socios", new PanelSocios(socios, reservas));
+
+        // en la segunda pestaña van las reservas
+        PanelReservas panelReservas = new PanelReservas(socios, actividades, reservas);
+        pestanas.addTab("Actividades y reservas", panelReservas);
+
         pestanas.addTab("Gráficas", crearPanel("Gráficas"));
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
+
+        // al entrar en la pestaña de reservas actualizamos el listado de socios
+        pestanas.addChangeListener(new ChangeListener() {
+
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                if (pestanas.getSelectedComponent() == panelReservas) {
+                    panelReservas.actualizarSocios();
+                }
+            }
+        });
 
         return pestanas;
     }

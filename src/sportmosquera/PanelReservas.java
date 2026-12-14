@@ -101,10 +101,12 @@ public class PanelReservas extends JPanel {
         JScrollPane scroll = new JScrollPane(tabla);
         add(scroll, BorderLayout.CENTER);
 
-        // creamos el botón de reservar y la etiqueta del número de reservas
+        // creamos los botones y la etiqueta del número de reservas
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton btnReservar = new JButton("Reservar");
+        JButton btnEliminarReserva = new JButton("Eliminar reserva");
         botones.add(btnReservar);
+        botones.add(btnEliminarReserva);
 
         lblNumeroReservas = new JLabel();
 
@@ -124,6 +126,29 @@ public class PanelReservas extends JPanel {
                 reservarPlazas();
             }
         });
+
+        // cuando se pulsa el botón se elimina la reserva seleccionada
+        btnEliminarReserva.addActionListener(new ActionListener() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                eliminarReserva();
+            }
+        });
+    }
+
+    // volvemos a llenar el combo de socios con la lista actual
+    public void actualizarSocios() {
+
+        cmbSocio.removeAllItems();
+
+        for (int i = 0; i < socios.size(); i++) {
+            Socio socio = socios.get(i);
+            cmbSocio.addItem(socio.getNombre() + " " + socio.getApellidos());
+        }
+
+        // recargamos la tabla por si se ha cambiado el nombre de algún socio
+        cargarTabla();
     }
 
     // pasamos las reservas de la lista a la tabla
@@ -190,6 +215,26 @@ public class PanelReservas extends JPanel {
         reservas.add(reserva);
 
         cargarTabla();
+    }
+
+    // borramos la reserva que está seleccionada
+    private void eliminarReserva() {
+
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) {
+            mostrarAviso("Selecciona la reserva que quieres eliminar.");
+            return;
+        }
+
+        Reserva reserva = reservas.get(fila);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Quieres eliminar la reserva de " + reserva.getSocio().getNombre() + "?",
+                "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            reservas.remove(fila);
+            cargarTabla();
+        }
     }
 
     private void mostrarAviso(String mensaje) {

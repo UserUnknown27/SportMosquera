@@ -24,8 +24,9 @@ import javax.swing.table.DefaultTableModel;
 // pestaña para gestionar los socios del gimnasio
 public class PanelSocios extends JPanel {
 
-    // lista con los socios, modelo y tabla
+    // listas con los socios y las reservas, modelo y tabla
     private ArrayList<Socio> socios;
+    private ArrayList<Reserva> reservas;
     private DefaultTableModel modelo;
     private JTable tabla;
     private JLabel lblNumeroSocios;
@@ -36,9 +37,10 @@ public class PanelSocios extends JPanel {
     private JTextField txtEdad;
     private JComboBox<String> cmbCuota;
 
-    public PanelSocios(ArrayList<Socio> socios) {
+    public PanelSocios(ArrayList<Socio> socios, ArrayList<Reserva> reservas) {
 
         this.socios = socios;
+        this.reservas = reservas;
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -381,6 +383,17 @@ public class PanelSocios extends JPanel {
         }
 
         Socio socio = socios.get(fila);
+
+        // si el socio tiene reservas activas no se puede eliminar
+        for (int i = 0; i < reservas.size(); i++) {
+            Reserva reserva = reservas.get(i);
+            if (reserva.getSocio().getNombre().equals(socio.getNombre())
+                    && reserva.getSocio().getApellidos().equals(socio.getApellidos())) {
+                mostrarAviso("No se puede eliminar el socio porque tiene reservas activas.");
+                return;
+            }
+        }
+
         int respuesta = JOptionPane.showConfirmDialog(this,
                 "¿Quieres eliminar a " + socio.getNombre() + " " + socio.getApellidos() + "?",
                 "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
