@@ -79,8 +79,7 @@ public class VentanaPrincipal extends JFrame {
 
         // en la primera pestaña va el formulario de socios
         pestanas.addTab("Gestión de socios", new PanelSocios(socios));
-        pestanas.addTab("Actividades y reservas",
-                crearPanel("Actividades disponibles: " + actividades.size()));
+        pestanas.addTab("Actividades y reservas", new PanelReservas(socios, actividades));
         pestanas.addTab("Gráficas", crearPanel("Gráficas"));
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
 
