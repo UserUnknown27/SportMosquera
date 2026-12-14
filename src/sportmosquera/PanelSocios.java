@@ -95,8 +95,12 @@ public class PanelSocios extends JPanel {
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton btnAgregar = new JButton("Agregar");
         JButton btnModificar = new JButton("Modificar");
+        JButton btnEliminar = new JButton("Eliminar");
+        JButton btnLimpiar = new JButton("Limpiar");
         botones.add(btnAgregar);
         botones.add(btnModificar);
+        botones.add(btnEliminar);
+        botones.add(btnLimpiar);
 
         lblNumeroSocios = new JLabel();
 
@@ -135,6 +139,24 @@ public class PanelSocios extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 modificarSocio();
+            }
+        });
+
+        // cuando se pulsa el botón se elimina el socio seleccionado
+        btnEliminar.addActionListener(new ActionListener() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                eliminarSocio();
+            }
+        });
+
+        // cuando se pulsa el botón se vacía el formulario
+        btnLimpiar.addActionListener(new ActionListener() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                limpiarFormulario();
             }
         });
     }
@@ -349,8 +371,31 @@ public class PanelSocios extends JPanel {
         limpiarFormulario();
     }
 
+    // borramos el socio que está seleccionado
+    private void eliminarSocio() {
+
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) {
+            mostrarAviso("Selecciona el socio que quieres eliminar.");
+            return;
+        }
+
+        Socio socio = socios.get(fila);
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Quieres eliminar a " + socio.getNombre() + " " + socio.getApellidos() + "?",
+                "Confirmar eliminación", JOptionPane.YES_NO_OPTION);
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            socios.remove(fila);
+            cargarTabla();
+            limpiarFormulario();
+        }
+    }
+
     // vaciamos los campos del formulario
     private void limpiarFormulario() {
+
+        tabla.clearSelection();
 
         txtNombre.setText("");
         txtApellidos.setText("");
