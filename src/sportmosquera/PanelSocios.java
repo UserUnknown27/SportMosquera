@@ -16,14 +16,18 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 // pestaña para gestionar los socios del gimnasio
 public class PanelSocios extends JPanel {
 
-    // lista con los socios y modelo de la tabla
+    // lista con los socios, modelo y tabla
     private ArrayList<Socio> socios;
     private DefaultTableModel modelo;
+    private JTable tabla;
     private JLabel lblNumeroSocios;
 
     private JTextField txtNombre;
@@ -78,8 +82,11 @@ public class PanelSocios extends JPanel {
             }
         };
 
-        JTable tabla = new JTable(modelo);
+        tabla = new JTable(modelo);
         tabla.setRowHeight(25);
+
+        // permitimos seleccionar una sola fila
+        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         JScrollPane scroll = new JScrollPane(tabla);
         add(scroll, BorderLayout.CENTER);
@@ -98,6 +105,18 @@ public class PanelSocios extends JPanel {
 
         // rellenamos la tabla con los socios que ya existen
         cargarTabla();
+
+        // cuando se selecciona una fila cargamos sus datos en el formulario
+        tabla.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                // esperamos a que termine el ajuste de la selección
+                if (!e.getValueIsAdjusting()) {
+                    cargarSocioSeleccionado();
+                }
+            }
+        });
 
         // cuando se pulsa el botón se da de alta el socio
         btnAgregar.addActionListener(new ActionListener() {
@@ -126,6 +145,23 @@ public class PanelSocios extends JPanel {
         }
 
         lblNumeroSocios.setText("Socios registrados: " + socios.size());
+    }
+
+    // pasamos los datos de la fila seleccionada al formulario
+    private void cargarSocioSeleccionado() {
+
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) {
+            return;
+        }
+
+        Socio socio = socios.get(fila);
+
+        txtNombre.setText(socio.getNombre());
+        txtApellidos.setText(socio.getApellidos());
+        txtTelefono.setText(socio.getTelefono());
+        txtEdad.setText(String.valueOf(socio.getEdad()));
+        cmbCuota.setSelectedItem(socio.getCuota());
     }
 
     // comprobamos que los datos del formulario son correctos
