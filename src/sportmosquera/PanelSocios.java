@@ -91,10 +91,12 @@ public class PanelSocios extends JPanel {
         JScrollPane scroll = new JScrollPane(tabla);
         add(scroll, BorderLayout.CENTER);
 
-        // creamos el botón de agregar y la etiqueta del número de socios
+        // creamos los botones y la etiqueta del número de socios
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton btnAgregar = new JButton("Agregar");
+        JButton btnModificar = new JButton("Modificar");
         botones.add(btnAgregar);
+        botones.add(btnModificar);
 
         lblNumeroSocios = new JLabel();
 
@@ -124,6 +126,15 @@ public class PanelSocios extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 agregarSocio();
+            }
+        });
+
+        // cuando se pulsa el botón se modifica el socio seleccionado
+        btnModificar.addActionListener(new ActionListener() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                modificarSocio();
             }
         });
     }
@@ -165,7 +176,7 @@ public class PanelSocios extends JPanel {
     }
 
     // comprobamos que los datos del formulario son correctos
-    private boolean validarFormulario() {
+    private boolean validarFormulario(int filaIgnorada) {
 
         String nombre = txtNombre.getText().trim();
         if (nombre.isEmpty()) {
@@ -192,12 +203,12 @@ public class PanelSocios extends JPanel {
             txtTelefono.requestFocusInWindow();
             return false;
         }
-        if (telefonoRepetido(telefono)) {
+        if (telefonoRepetido(telefono, filaIgnorada)) {
             mostrarAviso("Ya existe un socio con ese teléfono.");
             txtTelefono.requestFocusInWindow();
             return false;
         }
-        if (nombreRepetido(nombre, apellidos)) {
+        if (nombreRepetido(nombre, apellidos, filaIgnorada)) {
             mostrarAviso("Ya existe un socio con ese nombre completo.");
             txtNombre.requestFocusInWindow();
             return false;
@@ -241,10 +252,10 @@ public class PanelSocios extends JPanel {
     }
 
     // miramos si otro socio ya tiene ese teléfono
-    private boolean telefonoRepetido(String telefono) {
+    private boolean telefonoRepetido(String telefono, int filaIgnorada) {
 
         for (int i = 0; i < socios.size(); i++) {
-            if (socios.get(i).getTelefono().equals(telefono)) {
+            if (i != filaIgnorada && socios.get(i).getTelefono().equals(telefono)) {
                 return true;
             }
         }
@@ -253,9 +264,13 @@ public class PanelSocios extends JPanel {
     }
 
     // miramos si otro socio ya tiene el mismo nombre y apellidos
-    private boolean nombreRepetido(String nombre, String apellidos) {
+    private boolean nombreRepetido(String nombre, String apellidos, int filaIgnorada) {
 
         for (int i = 0; i < socios.size(); i++) {
+            if (i == filaIgnorada) {
+                continue;
+            }
+
             Socio socio = socios.get(i);
             if (socio.getNombre().equalsIgnoreCase(nombre)
                     && socio.getApellidos().equalsIgnoreCase(apellidos)) {
@@ -274,7 +289,7 @@ public class PanelSocios extends JPanel {
     // creamos un socio con los datos del formulario
     private void agregarSocio() {
 
-        if (!validarFormulario()) {
+        if (!validarFormulario(-1)) {
             return;
         }
 
@@ -292,6 +307,43 @@ public class PanelSocios extends JPanel {
 
         Socio socio = new Socio(nombre, apellidos, telefono, edad, cuota);
         socios.add(socio);
+
+        cargarTabla();
+        limpiarFormulario();
+    }
+
+    // cambiamos los datos del socio que está seleccionado
+    private void modificarSocio() {
+
+        int fila = tabla.getSelectedRow();
+        if (fila == -1) {
+            mostrarAviso("Selecciona el socio que quieres modificar.");
+            return;
+        }
+
+        // al validar no contamos el propio socio como duplicado
+        if (!validarFormulario(fila)) {
+            return;
+        }
+
+        String nombre = txtNombre.getText().trim();
+        String apellidos = txtApellidos.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String cuota = (String) cmbCuota.getSelectedItem();
+
+        int edad;
+        try {
+            edad = leerEdad();
+        } catch (NumberFormatException ex) {
+            return;
+        }
+
+        Socio socio = socios.get(fila);
+        socio.setNombre(nombre);
+        socio.setApellidos(apellidos);
+        socio.setTelefono(telefono);
+        socio.setEdad(edad);
+        socio.setCuota(cuota);
 
         cargarTabla();
         limpiarFormulario();
