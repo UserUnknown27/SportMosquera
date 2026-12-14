@@ -91,16 +91,20 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Actividades y reservas", panelReservas);
 
         // en la tercera pestaña va el gráfico de reservas
-        pestanas.addTab("Gráficas", new PanelGrafica(actividades, reservas));
+        PanelGrafica panelGrafica = new PanelGrafica(actividades, reservas);
+        pestanas.addTab("Gráficas", panelGrafica);
         pestanas.addTab("Ocupación", crearPanel("Ocupación"));
 
-        // al entrar en la pestaña de reservas actualizamos el listado de socios
+        // al cambiar de pestaña actualizamos los datos que se muestran
         pestanas.addChangeListener(new ChangeListener() {
 
             @Override
             public void stateChanged(ChangeEvent e) {
                 if (pestanas.getSelectedComponent() == panelReservas) {
                     panelReservas.actualizarSocios();
+                }
+                if (pestanas.getSelectedComponent() == panelGrafica) {
+                    panelGrafica.repaint();
                 }
             }
         });
